@@ -1,4 +1,5 @@
 import express from "express";
+import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { authRouter } from "./auth.js";
 
@@ -16,12 +17,15 @@ export function createApp(db: Db) {
   app.use(express.json());
   app.use("/auth", authRouter(db));
 
-  // TEMPORARY: trusting a header is not secure. Replace with login before deploying.
   app.use("/batches", (req, res, next) => {
-    const id = z.string().uuid().safeParse(req.header("x-tenant-id"));
-    if (!id.success) return void res.status(401).json({ error: "Missing tenant" });
-    res.locals.tenantId = id.data;
-    next();
+    const token = req.header("authorization")?.replace("Bearer ", "") ?? "";
+    try {
+      const user = jwt.verify(token, process.env.JWT_SECRET!) as { tenantId: string };
+      res.locals.tenantId = user.tenantId;
+      next();
+    } catch {
+      res.status(401).json({ error: "Please log in" });
+    }
   });
 
   app.get("/batches", async (_req, res) => {
