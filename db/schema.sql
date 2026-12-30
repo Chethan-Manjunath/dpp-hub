@@ -29,3 +29,5 @@ CREATE TABLE compliance_documents (
 );
 INSERT INTO tenants (id, name)
 VALUES ('11111111-1111-1111-1111-111111111111', 'Demo Exporter');
+ALTER TABLE users ADD COLUMN password_salt text NOT NULL;
+ALTER TABLE users ADD COLUMN password_hash text NOT NULL;
