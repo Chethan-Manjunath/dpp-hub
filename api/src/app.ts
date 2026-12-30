@@ -2,6 +2,7 @@ import express from "express";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { authRouter } from "./auth.js";
+import { createHash } from "node:crypto";
 
 export interface Db {
   query(sql: string, params: unknown[]): Promise<{ rows: unknown[] }>;
@@ -51,6 +52,34 @@ export function createApp(db: Db) {
       throw err;
     }
   });
+  app.post("/batches/:id/publish", async (req, res) => {
+    const id = z.string().uuid().safeParse(req.params.id);
+    if (!id.success) return void res.status(404).json({ error: "Batch not found" });
 
+    const found = await db.query(
+      "SELECT id, product_name, batch_number FROM product_batches WHERE id = $1 AND tenant_id = $2 AND status <> 'PUBLISHED'",
+      [id.data, res.locals.tenantId],
+    );
+    if (!found.rows[0]) return void res.status(404).json({ error: "Batch not found or already published" });
+
+    const hash = createHash("sha256").update(JSON.stringify(found.rows[0])).digest("hex");
+    const { rows } = await db.query(
+      "UPDATE product_batches SET status = 'PUBLISHED', passport_hash = $1 WHERE id = $2 AND tenant_id = $3 RETURNING *",
+      [hash, id.data, res.locals.tenantId],
+    );
+    res.json(rows[0]);
+  });
+
+  // Public: no login, published batches only
+  app.get("/passport/:id", async (req, res) => {
+    const id = z.string().uuid().safeParse(req.params.id);
+    if (!id.success) return void res.status(404).json({ error: "Passport not found" });
+    const { rows } = await db.query(
+      "SELECT product_name, batch_number, status, passport_hash FROM product_batches WHERE id = $1 AND status = 'PUBLISHED'",
+      [id.data],
+    );
+    if (!rows[0]) return void res.status(404).json({ error: "Passport not found" });
+    res.json(rows[0]);
+  });
   return app;
 }

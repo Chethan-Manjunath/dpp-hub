@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { PassportQR } from "./Passport";
 
 type Batch = { id: string; product_name: string; batch_number: string; status: string };
 
@@ -40,6 +41,11 @@ export default function App() {
     form.reset();
   }
 
+  async function publish(id: string) {
+    const updated = await send(`/batches/${id}/publish`, {});
+    if (updated) setBatches(batches.map((b) => (b.id === id ? updated : b)));
+  }
+
   return (
     <main>
       <h1>DPP Hub</h1>
@@ -60,7 +66,12 @@ export default function App() {
           {batches.length === 0 && <p>No batches yet.</p>}
           <ul>
             {batches.map((b) => (
-              <li key={b.id}>{b.product_name} (#{b.batch_number}): {b.status}</li>
+              <li key={b.id}>
+                {b.product_name} (#{b.batch_number}): {b.status}{" "}
+                {b.status === "PUBLISHED"
+                  ? <PassportQR id={b.id} />
+                  : <button onClick={() => publish(b.id)}>Publish</button>}
+              </li>
             ))}
           </ul>
         </>
