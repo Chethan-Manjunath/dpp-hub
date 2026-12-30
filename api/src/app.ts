@@ -1,5 +1,6 @@
 import express from "express";
 import { z } from "zod";
+import { authRouter } from "./auth.js";
 
 export interface Db {
   query(sql: string, params: unknown[]): Promise<{ rows: unknown[] }>;
@@ -13,6 +14,7 @@ const newBatch = z.object({
 export function createApp(db: Db) {
   const app = express();
   app.use(express.json());
+  app.use("/auth", authRouter(db));
 
   // TEMPORARY: trusting a header is not secure. Replace with login before deploying.
   app.use("/batches", (req, res, next) => {
