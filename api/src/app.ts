@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { authRouter } from "./auth.js";
 import { createHash } from "node:crypto";
+import { documentsRouter } from "./documents.js";
 
 export interface Db {
   query(sql: string, params: unknown[]): Promise<{ rows: unknown[] }>;
@@ -28,7 +29,8 @@ export function createApp(db: Db) {
       res.status(401).json({ error: "Please log in" });
     }
   });
-
+  
+  app.use("/batches", documentsRouter(db));
   app.get("/batches", async (_req, res) => {
     const { rows } = await db.query(
       "SELECT * FROM product_batches WHERE tenant_id = $1 ORDER BY created_at DESC",
