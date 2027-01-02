@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { PassportQR } from "./Passport";
+import { Certificates } from "./Certificates";
 
 type Batch = { id: string; product_name: string; batch_number: string; status: string };
 
@@ -66,12 +67,17 @@ export default function App() {
           {batches.length === 0 && <p>No batches yet.</p>}
           <ul>
             {batches.map((b) => (
-              <li key={b.id}>
-                {b.product_name} (#{b.batch_number}): {b.status}{" "}
-                {b.status === "PUBLISHED"
-                  ? <PassportQR id={b.id} />
-                  : <button onClick={() => publish(b.id)}>Publish</button>}
-              </li>
+             <li key={b.id}>
+  {b.product_name} (#{b.batch_number}): {b.status}
+  {b.status === "PUBLISHED" ? (
+    <div><PassportQR id={b.id} /></div>
+  ) : (
+    <>
+      <Certificates id={b.id} token={token} />
+      <button onClick={() => publish(b.id)}>Publish</button>
+    </>
+  )}
+</li>
             ))}
           </ul>
         </>
