@@ -17,6 +17,11 @@ Proof about a product's materials often sits in scattered emails and PDFs. DPP H
 ## Tech stack
 React, TypeScript, Vite, Node.js, Express, PostgreSQL (Neon), Zod, Vitest
 
+## Screenshots
+<img width="1892" height="901" alt="batches png" src="https://github.com/user-attachments/assets/46b9f161-b4d5-4087-bbd4-d5b1833a7499" />
+<img width="1907" height="901" alt="passport png" src="https://github.com/user-attachments/assets/e0f7378d-af16-49a7-99ba-123a8bace1af" />
+
+
 ## Run it locally
 You need Node.js and a PostgreSQL database.
 
